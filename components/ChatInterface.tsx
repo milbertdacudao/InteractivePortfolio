@@ -27,6 +27,8 @@ export default function ChatInterface() {
     isLoading,
     append,
     setMessages,
+    error,
+    reload,
   } = useChat();
   const scrollRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -196,6 +198,23 @@ export default function ChatInterface() {
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Error — the API failed; let the visitor retry instead of showing an empty bubble */}
+        {error && !isLoading && (
+          <div role="alert" className="flex justify-end">
+            <div className="max-w-[85%] rounded-2xl rounded-br-md border border-rose-400/30 bg-rose-50 px-5 py-3.5 text-sm text-rose-900 dark:border-rose-500/25 dark:bg-rose-950/40 dark:text-rose-100">
+              <p>Sorry, I couldn&apos;t answer just now. Please try again in a moment.</p>
+              <button
+                type="button"
+                onClick={() => reload()}
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-current/30 px-3 py-1 text-xs font-medium hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 dark:hover:bg-rose-900/40"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Try again
+              </button>
+            </div>
+          </div>
+        )}
 
         <div ref={messagesEndRef} />
       </div>

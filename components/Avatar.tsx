@@ -29,23 +29,33 @@ export default function Avatar({ state = "idle", size = 160 }: AvatarProps) {
 
   // Draw a frame to canvas (center-crop portrait source to wide oval)
   const drawFrame = useCallback((frameIndex: number) => {
-    const idx = Math.round(
+    const wanted = Math.round(
       Math.max(0, Math.min(TOTAL_FRAMES - 1, frameIndex))
     );
-    if (idx === lastDrawnRef.current) return;
-    lastDrawnRef.current = idx;
+    // Frames load in the background, so fall back to the nearest one that's ready.
+    const ready = (i: number) => {
+      const im = imagesRef.current[i];
+      return !!im && im.complete && im.naturalWidth > 0;
+    };
+    let idx = -1;
+    for (let d = 0; d < TOTAL_FRAMES && idx < 0; d++) {
+      if (wanted - d >= 0 && ready(wanted - d)) idx = wanted - d;
+      else if (wanted + d < TOTAL_FRAMES && ready(wanted + d)) idx = wanted + d;
+    }
+    if (idx < 0 || idx === lastDrawnRef.current) return;
 
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     const img = imagesRef.current[idx];
-    if (!ctx || !img || !img.complete) return;
+    if (!ctx || !img) return;
+    lastDrawnRef.current = idx; // only after we know we can draw it, so a not-yet-loaded frame gets retried
 
     const cw = canvas!.width;
     const ch = canvas!.height;
 
-    // Source is 720x1280 portrait — crop a tall rect to show full head
-    const srcW = img.naturalWidth; // full 720
-    const srcH = Math.round(srcW / ASPECT); // ~878px — captures hair to chin
+    // Source is a 300x534 portrait — crop a tall rect to show full head
+    const srcW = img.naturalWidth;
+    const srcH = Math.round(srcW / ASPECT); // captures hair to chin
     const srcX = 0;
     // Position crop to center on the head (slightly above image center)
     const srcY = Math.round((img.naturalHeight - srcH) * 0.35);
@@ -54,20 +64,25 @@ export default function Avatar({ state = "idle", size = 160 }: AvatarProps) {
     ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, cw, ch);
   }, []);
 
-  // Preload all frames
+  // Load the resting frame first, then the rest at low priority so they don't hold up the chat request.
   useEffect(() => {
-    const images: HTMLImageElement[] = [];
-
-    for (let i = 0; i < TOTAL_FRAMES; i++) {
-      const img = new Image();
-      img.src = `/avatar-frames/frame_${String(i).padStart(4, "0")}.webp`;
-      if (i === DEFAULT_FRAME) {
-        img.onload = () => drawFrame(DEFAULT_FRAME);
-      }
-      images.push(img);
-    }
-
+    const src = (i: number) => `/avatar-frames/frame_${String(i).padStart(4, "0")}.webp`;
+    const images: HTMLImageElement[] = new Array(TOTAL_FRAMES);
     imagesRef.current = images;
+
+    const first = new Image();
+    first.onload = () => {
+      drawFrame(DEFAULT_FRAME);
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        if (i === DEFAULT_FRAME) continue;
+        const img = new Image();
+        img.fetchPriority = "low";
+        img.src = src(i);
+        images[i] = img;
+      }
+    };
+    first.src = src(DEFAULT_FRAME);
+    images[DEFAULT_FRAME] = first;
   }, [drawFrame]);
 
   // Track mouse position globally
@@ -171,8 +186,8 @@ export default function Avatar({ state = "idle", size = 160 }: AvatarProps) {
       {/* Frame canvas — wide oval */}
       <canvas
         ref={canvasRef}
-        width={720}
-        height={Math.round(720 / ASPECT)}
+        width={300}
+        height={Math.round(300 / ASPECT)}
         className="w-full h-full rounded-full"
         role="img"
         aria-label="Milbert's animated avatar"

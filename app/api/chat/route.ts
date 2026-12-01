@@ -6,7 +6,8 @@ import { SYSTEM_PROMPT } from "@/lib/prompt";
 function getModel() {
   if (process.env.GROQ_API_KEY) {
     const groq = createGroq({ apiKey: process.env.GROQ_API_KEY });
-    return groq("llama-3.3-70b-versatile");
+    // llama-3.3-70b-versatile was retired by Groq on 2026-08-16. Set GROQ_MODEL in Vercel to swap models without a code change.
+    return groq(process.env.GROQ_MODEL || "openai/gpt-oss-120b");
   }
 
   if (process.env.OPENAI_API_KEY) {
@@ -30,5 +31,11 @@ export async function POST(req: Request) {
     temperature: 0.7,
   });
 
-  return result.toDataStreamResponse();
+  return result.toDataStreamResponse({
+    // Log the real cause to Vercel's logs; visitors get the friendly message in ChatInterface.
+    getErrorMessage: (error) => {
+      console.error("[api/chat]", error);
+      return "The assistant couldn't answer right now.";
+    },
+  });
 }
