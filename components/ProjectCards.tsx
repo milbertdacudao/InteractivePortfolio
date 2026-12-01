@@ -147,8 +147,8 @@ function Thumb({ project, onOpen }: { project: Project; onOpen: (v: Viewer) => v
             src={src}
             alt=""
             fill
+            unoptimized // same file as the full-size viewer, so opening it reuses the browser cache instead of a second download
             className={`object-contain transition-opacity duration-200 ${i === index ? "opacity-100" : "opacity-0"}`}
-            sizes="(max-width: 640px) 100vw, 50vw"
           />
         ))}
       </button>
