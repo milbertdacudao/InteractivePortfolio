@@ -207,13 +207,18 @@ function Lightbox({ viewer, onClose }: { viewer: Viewer; onClose: () => void }) 
             <X className="w-5 h-5" />
           </button>
         </div>
-        <div className="relative flex items-center justify-center rounded-lg bg-white">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={viewer.images[index]}
-            alt={`${viewer.title}, image ${index + 1} of ${count}`}
-            className="max-h-[78vh] w-full object-contain"
-          />
+        <div className="relative h-[78vh] rounded-lg bg-white">
+          {/* All full-size images mount when the viewer opens, so the arrows switch instantly instead of waiting for a download */}
+          {viewer.images.map((src, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={src}
+              src={src}
+              alt={i === index ? `${viewer.title}, image ${index + 1} of ${count}` : ""}
+              aria-hidden={i !== index}
+              className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-150 ${i === index ? "opacity-100" : "opacity-0"}`}
+            />
+          ))}
           {count > 1 && (
             <>
               <button type="button" onClick={() => go(-1)} aria-label="Previous image" className={`${arrowBtn} left-2 p-2`}>
