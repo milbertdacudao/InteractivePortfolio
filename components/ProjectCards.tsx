@@ -9,15 +9,15 @@ const projects = [
     description:
       "End-to-end automation for Car, Housing, Personal, and Business Loan booking — scaled loan services without adding headcount.",
     image: "/project-images/loan-booking-automation-tool.png",
-    metrics: ["25+ hrs saved/week", "100% automated", "4 loan types"],
+    metrics: ["5 FTEs saved", "~200 hrs saved/week", "4 loan types"],
     tools: ["Power Automate", "VBA", "Selenium", "SharePoint"],
   },
   {
     title: "Customer Data Center Workflow",
     description:
-      "Self-service portal for bank employees to request customer info instantly — eliminated repetitive customer inquiries.",
+      "Self-service portal for bank employees to request existing customer information — customers are no longer asked twice for the same documents.",
     image: "/project-images/cdc-workflow.webp",
-    metrics: ["3x faster processing", "Zero manual lookup", "500+ users"],
+    metrics: ["1.8 FTEs saved", "~72 hrs saved/week", "Faster processing"],
     tools: ["PowerApps", "Power Automate"],
   },
   {
@@ -25,7 +25,7 @@ const projects = [
     description:
       "AI pipeline that transcribes long-form video and auto-generates multiple viral clips for social media distribution.",
     image: "/project-images/ai-automation-for-social-media-content.png",
-    metrics: ["10x content output", "Auto-transcription", "Multi-platform"],
+    metrics: ["Auto-transcription", "Many clips per video", "Social-ready"],
     tools: ["n8n", "AI Tools", "API Integration"],
   },
   {
@@ -33,8 +33,8 @@ const projects = [
     description:
       "Automated reporting workflows that eliminated manual data processing, saving the equivalent of 1.5 FTEs.",
     image: "/project-images/alteryx.png",
-    metrics: ["1.5 FTE saved", "30+ hrs saved/week", "99.9% accuracy"],
-    tools: ["Alteryx", "Blue Prism"],
+    metrics: ["1.5 FTEs saved", "~60 hrs saved/week", "Avoided new hires"],
+    tools: ["Alteryx"],
   },
 ];
 
