@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     system: SYSTEM_PROMPT,
     messages,
     maxTokens: 1024,
-    temperature: 0.7,
+    temperature: 0.3, // low, so the bot sticks to the facts in the prompt instead of embellishing results
   });
 
   return result.toDataStreamResponse({
